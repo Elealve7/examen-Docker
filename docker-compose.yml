@@ -28,7 +28,7 @@ services:
       - site:/usr/share/nginx/html:ro
   whoami:
     image: traefik/whoami
-    container_name: web_examen
+    container_name: whoami_examen
     restart: unless-stopped
     ports:
       - "8091:80"
