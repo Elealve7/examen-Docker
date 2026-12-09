@@ -1,0 +1,37 @@
+services:
+  git-sync:
+    image: alpine/git:latest
+    container_name: ejemplo-git-sync
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        rm -rf /tmp/repo
+        git clone --depth 1 https://github.com/usuario/tu-repositorio.git /tmp/repo
+        find /site -mindepth 1 -delete
+        cp -r /tmp/repo/src/. /site/
+    volumes:
+      - site:/site
+
+  web:
+    image: nginx:alpine
+    container_name: web_examen
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT}:80"
+    depends_on:
+      git-sync:
+        condition: service_completed_successfully
+    volumes:
+      - ./src:/usr/share/nginx/html:ro
+      - site:/usr/share/nginx/html:ro
+  whoami:
+    image: traefik/whoami
+    container_name: web_examen
+    restart: unless-stopped
+    ports:
+      - "8091:80"
+
+volumes:
+  site:
